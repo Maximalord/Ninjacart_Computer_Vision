@@ -25,3 +25,9 @@ Thumbs.db
 /outputs/
 /logs/
 /exports/
+
+# Standalone package and experiment runs
+*.egg-info/
+build/
+dist/
+/artifacts/

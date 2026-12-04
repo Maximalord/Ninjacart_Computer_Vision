@@ -1,0 +1,18 @@
+# Relative paths are resolved from the directory containing this file.
+[data]
+directory = "../data/raw/ninjacart_dataset"
+manifest = "../data/processed/manifest.json"
+validation_fraction = 0.20
+
+[training]
+runs_directory = "../artifacts/runs"
+seed = 42
+batch_size = 32
+image_size = 224
+head_learning_rate = 0.001
+fine_tune_learning_rate = 0.00001
+baseline_epochs = 20
+improved_epochs = 40
+head_epochs = 12
+fine_tune_epochs = 15
+imagenet = true

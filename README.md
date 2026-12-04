@@ -2,7 +2,7 @@
 
 An end-to-end TensorFlow case study for classifying onions, potatoes, tomatoes, and Indian Market scenes. The market class acts as a rejection category for images outside the three produce classes.
 
-[Open the complete notebook](notebooks/Ninjacart_Review_Ready.ipynb) | [Compare all seven models](#training-and-evaluation) | [Reproduce a run](#reproduce-a-run)
+[Run the Python project](#run-the-python-project) | [Compare all seven models](#training-and-evaluation) | [Open the academic notebook](notebooks/Ninjacart_Review_Ready.ipynb)
 
 ## Results at a glance
 
@@ -51,55 +51,62 @@ The notebook evaluates selected checkpoints using validation and test accuracy, 
 
 MobileNet led the expanded validation comparison by macro F1. VGG16 was selected in the original experiment and had the highest observed accuracy in the retrospective seven-model test comparison. It correctly classified 331 of 351 images, with macro ROC-AUC 0.9926, weighted F1 0.9436, and market recall 92.59%. Its 348-image unique-content test subset achieved 94.54% accuracy. MobileNetV2 reached 93.45% test accuracy with 2.42 million parameters.
 
-## Reproduce a run
+## Run the Python project
 
-1. Open this directory in VS Code with the Python and Jupyter extensions. Use an existing compatible environment or create a Python 3.12 virtual environment and install the project dependencies.
+The installable package provides a CLI for data preparation, training, evaluation, and inference. The notebook is the supporting research and academic deliverable. All commands below run from the repository root.
 
-   ```powershell
-   py -3.12 -m venv .venv
-   .\.venv\Scripts\python.exe -m pip install -r requirements.txt
-   ```
+### Set up Python and the dataset
 
-   On Linux or macOS use `python3.12 -m venv .venv` and `.venv/bin/python -m pip install -r requirements.txt`. Select that interpreter as the notebook kernel. The requirements pin the recorded TensorFlow and pandas versions and constrain the other direct dependencies. The saved run reported TensorFlow 2.21.0, NumPy 2.4.6, and pandas 2.2.3 on a Colab GPU. Native Windows uses TensorFlow on CPU. For a supported Windows GPU setup, consult the [TensorFlow installation guide](https://www.tensorflow.org/install/pip).
+Use a 64-bit Python 3.12 environment. On Windows PowerShell:
 
-2. Place an existing ZIP at `data/raw/ninjacart_dataset.zip`, or set `NINJACART_DATASET_DIR` to an extracted directory containing `train/` and `test/`, directly or within a wrapper folder. The notebook reads an external extracted directory in place. A new extraction from the ZIP goes to `data/raw/ninjacart_dataset/`. If both are absent, set `NINJACART_DOWNLOAD_DATASET=1` in the kernel environment only when you intend to download the archive (approximately 263 MiB in the recorded run).
-
-3. Start from the project root or `notebooks/` and open the notebook. For Colab, make the project directory available to the runtime and set `NINJACART_PROJECT_ROOT` to its mounted path, for example with `import os; os.environ["NINJACART_PROJECT_ROOT"] = "/content/Ninjacart_Computer_Vision"` before the first code cell. Relative overrides resolve from the kernel's working directory. Install any missing requirements in the active runtime before running Stage 1.
-
-4. Review the saved results without execution. To regenerate results, run Stages 1 and 2 first and check the class counts and split assertions. The reconstructed Stage 2 cleaning cell is required for a fresh session. Continue through the original CNN and transfer experiments, then the Stage 3 supplementary tasks, Stage 4 expanded comparison, and Stage 5 historical VGG16 evaluation. Training the transfer models can fetch ImageNet weights if the Keras cache is empty. Later evaluation and export cells need the checkpoints, results, and in-memory state produced by their upstream cells. Run sequentially in a single kernel and archive any prior run outputs before rerunning, since fixed artifact filenames are reused.
-
-## Project layout and artifacts
-
-```text
-Ninjacart_Computer_Vision/
-├── .gitignore
-├── .vscode/settings.json
-├── README.md
-├── requirements.txt
-├── backups/Ninjacart_Review_Ready.ipynb
-├── notebooks/Ninjacart_Review_Ready.ipynb
-├── docs/vgg16-test-confusion-matrix.png
-└── data/raw/
+```powershell
+py -3.12 -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -e .
+.\.venv\Scripts\Activate.ps1
 ```
 
-The run creates the remaining directories as needed.
+If activation is unavailable, use `.\.venv\Scripts\ninjacart-vision.exe` directly. On Linux or macOS, create the environment with `python3.12 -m venv .venv`, activate it with `source .venv/bin/activate`, then run `python -m pip install -e .`. Consult the [TensorFlow installation guide](https://www.tensorflow.org/install/pip) for platform support and GPU setup.
+
+Extract the assignment ZIP to `data/raw/ninjacart_dataset/`, or copy `configs/default.toml` and set `[data].directory` to an existing extraction. The CLI looks for `train/` and `test/` inside that directory or inside a wrapper folder. Configuration paths resolve relative to the TOML file. Select a different configuration with `ninjacart-vision --config path/to/experiment.toml <command>`.
+
+### Prepare, train, evaluate, and predict
+
+```text
+ninjacart-vision prepare
+ninjacart-vision train --model Baseline_CNN
+ninjacart-vision evaluate --run artifacts/runs/<run-id> --split validation
+ninjacart-vision evaluate --run artifacts/runs/<run-id> --split test
+ninjacart-vision predict --model artifacts/runs/<run-id>/model.keras --image path/to/photo.jpg
+```
+
+Use the run directory printed by `train` in place of `artifacts/runs/<run-id>`. All seven architectures are available through `train --help`. Transfer models use ImageNet initialization by default, which may download weights on the first run. To exercise the pipeline cheaply, use a separate TOML file with fewer epochs and `imagenet = false`.
+
+After evaluating multiple runs on validation, compare them on the same cohort before selecting a model for test evaluation.
+
+```text
+ninjacart-vision compare --runs artifacts/runs/<run-a> artifacts/runs/<run-b> --split validation --output artifacts/validation-comparison
+```
 
 | Location | Contents |
 | --- | --- |
-| `data/processed/` | Split metadata, image dimensions, and pipeline validation CSVs |
-| `models/checkpoints/` | Validation-loss checkpoints by model or transfer phase |
-| `models/trained/` | Selected reusable Keras models, original VGG16 export model, and supplementary recommendation |
-| `outputs/figures/` | EDA, learning curves, confusion matrices, and prediction figures |
-| `outputs/metrics/` | Evaluation summaries, classification reports, numeric matrices, comparisons, and JSON configuration |
-| `outputs/predictions/` | Validation and test prediction records and error samples |
-| `outputs/training_history/` | Per-epoch training and validation accuracy and loss |
-| `outputs/reports/` | Supplementary summary and final VGG16 evaluation report |
-| `logs/tensorboard/` | TensorBoard event files |
-| `exports/` | Stage 5 VGG16 model bundle, inference script, report and ZIP archive |
+| `configs/default.toml` | Dataset paths, seed, batch size, image size, learning rates, and epoch limits |
+| `src/ninjacart_vision/` | Installable Python implementation |
+| `data/processed/` | Split manifest, image integrity and duplicate counts, and EDA charts |
+| `artifacts/runs/<run-id>/` | Manifest snapshot, phase checkpoints, selected Keras model, TensorBoard logs, and learning curves |
+| `artifacts/runs/<run-id>/evaluation/<split>/` | Classification report, confusion matrix, metrics, per-image predictions, and sample figures |
+| `tests/` | Fixture-based workflow tests and TensorFlow architecture/smoke tests |
 
-The dataset, weights, and files from the earlier Colab exports were absent from the workspace. The notebook displays those earlier results inline. External artifacts require execution, or the corresponding original files from Colab. Review generated CSVs and JSON before sharing because they can include local paths.
+The dataset and historical Colab checkpoints are not bundled. The saved performance in this README comes from the notebook. Fresh artifact generation requires the assignment dataset or a compatible four-class dataset. The standalone tests use synthetic inputs and never fetch ImageNet weights.
 
-To recover the exact source notebook, copy `backups/Ninjacart_Review_Ready.ipynb` to a separate location. Its SHA-256 is `817066cc0ff51a3da999b148e297d77d83f3cf57f11803f142f8258f2b1f0007`. The local backup is excluded from version control to avoid tracking a duplicate of the assignment.
+```text
+python -m unittest discover -s tests -v
+```
+
+See the [implementation notes](docs/pipeline.md) for the source-to-module map and rules for data splitting and checkpoint selection.
+
+## Academic notebook
+
+The [notebook](notebooks/Ninjacart_Review_Ready.ipynb) contains the original assignment code and saved figures. For notebook execution, install the separate `requirements.txt` into a compatible kernel and use the original assignment ZIP or set `NINJACART_DATASET_DIR`. Its Stage 2 reconstruction requires checking the split assertions against the real data. The local byte-for-byte pre-organization backup is in `backups/Ninjacart_Review_Ready.ipynb` and is excluded from Git.
 
 ## Limitations
 

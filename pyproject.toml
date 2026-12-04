@@ -1,0 +1,24 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "ninjacart-vision"
+version = "0.1.0"
+description = "Produce image classification and market-scene rejection"
+readme = "README.md"
+requires-python = ">=3.11,<3.14"
+dependencies = [
+    "tensorflow==2.21.0",
+    "tensorboard>=2.19,<3",
+    "numpy>=1.26,<2.5",
+    "scikit-learn>=1.4,<2",
+    "Pillow>=10,<13",
+    "matplotlib>=3.8,<4",
+]
+
+[project.scripts]
+ninjacart-vision = "ninjacart_vision.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
