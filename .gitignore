@@ -1,0 +1,27 @@
+# Python and Jupyter
+.venv/
+__pycache__/
+*.py[cod]
+.ipynb_checkpoints/
+.pytest_cache/
+
+# Local environment, secrets, and temporary files
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+.DS_Store
+Thumbs.db
+*.tmp
+*.log
+
+# Local backups and generated data, model, and run artifacts
+/backups/
+/data/raw/*
+!/data/raw/.gitignore
+/data/processed/
+/models/
+/outputs/
+/logs/
+/exports/

@@ -1,0 +1,14 @@
+# Python 3.12 is recommended for a fresh environment.
+tensorflow==2.21.0
+numpy>=1.26,<2.5
+pandas==2.2.3
+matplotlib>=3.8,<4
+seaborn>=0.13,<0.14
+scikit-learn>=1.4,<2
+Pillow>=10,<13
+opencv-python-headless>=4.9,<5
+gdown>=5,<6
+tqdm>=4.66,<5
+ipykernel>=6,<8
+ipython>=8,<10
+tensorboard>=2.19,<3
